@@ -1,0 +1,15 @@
+name = "boss-is-coming-sync"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+# 部署到 Cloudflare 前，請先執行：
+#   npx wrangler d1 create boss-game-db
+# 並將輸出中的 database_id 貼到下方替換 YOUR_D1_DATABASE_ID
+[[d1_databases]]
+binding = "DB"
+database_name = "boss-game-db"
+database_id = "839c6f04-77c9-43a8-9a99-81f54d61227e"

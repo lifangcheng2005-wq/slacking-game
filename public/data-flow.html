@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>資料流程圖｜課堂摸魚生存戰</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px 18px;
+      background: #0b1120;
+      color: #f8fafc;
+      font-family: 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+    .card {
+      width: 100%;
+      max-width: 1080px;
+      background: #111c30;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 24px;
+    }
+    .back-btn {
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #34d399, #38bdf8);
+      color: #052e16;
+      font-size: 13px;
+      font-weight: 900;
+    }
+    .sub {
+      margin: 0 0 18px;
+      color: #94a3b8;
+      font-size: 14px;
+    }
+    svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 14px;
+      background: #0f172a;
+    }
+    .legend {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .legend-item {
+      background: rgba(30, 41, 59, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #cbd5e1;
+    }
+    .legend-item strong {
+      display: block;
+      color: #fde047;
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="top-row">
+      <h1>📊 雲端同步遊戲資料流程圖</h1>
+      <a class="back-btn" href="./">← 返回遊戲畫面</a>
+    </div>
+    <p class="sub">《課堂摸魚生存戰》CLASSROOM STEALTH — 前端多裝置 ↔ Cloudflare Worker ↔ Cloudflare D1</p>
+
+    <svg viewBox="0 0 1020 520" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L9,3 z" fill="#38bdf8" />
+        </marker>
+        <marker id="arrowGreen" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L9,3 z" fill="#10b981" />
+        </marker>
+        <marker id="arrowAmber" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L9,3 z" fill="#f59e0b" />
+        </marker>
+        <marker id="arrowPink" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L9,3 z" fill="#f472b6" />
+        </marker>
+      </defs>
+
+      <!-- 三大區塊背景 -->
+      <rect x="24" y="26" width="260" height="468" rx="16" fill="#172554" fill-opacity="0.35" stroke="#38bdf8" stroke-width="2" />
+      <text x="154" y="58" text-anchor="middle" fill="#7dd3fc" font-size="17" font-weight="900">1. 瀏覽器前端 (Clients)</text>
+
+      <rect x="360" y="26" width="300" height="468" rx="16" fill="#78350f" fill-opacity="0.25" stroke="#f59e0b" stroke-width="2" />
+      <text x="510" y="58" text-anchor="middle" fill="#fde047" font-size="17" font-weight="900">2. Cloudflare Worker</text>
+
+      <rect x="736" y="26" width="260" height="468" rx="16" fill="#064e3b" fill-opacity="0.35" stroke="#10b981" stroke-width="2" />
+      <text x="866" y="58" text-anchor="middle" fill="#6ee7b7" font-size="17" font-weight="900">3. Cloudflare D1 (SQLite)</text>
+
+      <!-- 前端方塊 -->
+      <rect x="46" y="88" width="216" height="96" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="1.8" />
+      <text x="154" y="116" text-anchor="middle" fill="#f8fafc" font-size="15" font-weight="700">Client A（準時進站）</text>
+      <text x="154" y="140" text-anchor="middle" fill="#94a3b8" font-size="12">校時倒數・摸魚操作・音效</text>
+      <text x="154" y="160" text-anchor="middle" fill="#7dd3fc" font-size="12">clockOffset 同步時間軸</text>
+
+      <rect x="46" y="210" width="216" height="96" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="1.8" />
+      <text x="154" y="238" text-anchor="middle" fill="#f8fafc" font-size="15" font-weight="700">Client B（中途進站）</text>
+      <text x="154" y="262" text-anchor="middle" fill="#94a3b8" font-size="12">等待剩 6s 接續開局</text>
+      <text x="154" y="282" text-anchor="middle" fill="#fdba74" font-size="12">進行中進站則候場等下局</text>
+
+      <rect x="46" y="332" width="216" height="130" rx="12" fill="#0f172a" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5 4" />
+      <text x="154" y="362" text-anchor="middle" fill="#fde047" font-size="14" font-weight="700">90 秒循環畫面反應</text>
+      <text x="64" y="390" fill="#cbd5e1" font-size="12">• WAITING (15s)：報到改暱稱</text>
+      <text x="64" y="414" fill="#cbd5e1" font-size="12">• PLAYING (60s)：摸魚 / 失敗等待</text>
+      <text x="64" y="438" fill="#cbd5e1" font-size="12">• RESULT (15s)：同步看 Top 10</text>
+
+      <!-- Worker 方塊 -->
+      <rect x="384" y="88" width="252" height="86" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="1.8" />
+      <text x="510" y="114" text-anchor="middle" fill="#7dd3fc" font-size="14" font-weight="900">GET /api/state</text>
+      <text x="510" y="136" text-anchor="middle" fill="#e2e8f0" font-size="12">依固定 EPOCH 計算局數與階段</text>
+      <text x="510" y="156" text-anchor="middle" fill="#94a3b8" font-size="12">回傳 serverTime / phaseEndTime / 巡邏表</text>
+
+      <rect x="384" y="202" width="252" height="86" rx="12" fill="#1e293b" stroke="#f472b6" stroke-width="1.8" />
+      <text x="510" y="228" text-anchor="middle" fill="#f9a8d4" font-size="14" font-weight="900">POST /api/score</text>
+      <text x="510" y="250" text-anchor="middle" fill="#e2e8f0" font-size="12">接收暱稱、局數、分數、是否抓包</text>
+      <text x="510" y="270" text-anchor="middle" fill="#94a3b8" font-size="12">參數驗證與防重複寫入 D1</text>
+
+      <rect x="384" y="316" width="252" height="86" rx="12" fill="#1e293b" stroke="#10b981" stroke-width="1.8" />
+      <text x="510" y="342" text-anchor="middle" fill="#6ee7b7" font-size="14" font-weight="900">GET /api/leaderboard</text>
+      <text x="510" y="364" text-anchor="middle" fill="#e2e8f0" font-size="12">依 roundId 排序讀取前 10 名</text>
+      <text x="510" y="384" text-anchor="middle" fill="#94a3b8" font-size="12">ORDER BY score DESC LIMIT 10</text>
+
+      <rect x="384" y="422" width="252" height="52" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5" />
+      <text x="510" y="453" text-anchor="middle" fill="#fde047" font-size="13" font-weight="700">GET /api/records（課堂展示檢視 D1）</text>
+
+      <!-- D1 方塊 -->
+      <rect x="758" y="88" width="216" height="145" rx="12" fill="#1e293b" stroke="#10b981" stroke-width="1.8" />
+      <text x="866" y="116" text-anchor="middle" fill="#6ee7b7" font-size="15" font-weight="900">rounds 資料表</text>
+      <text x="774" y="142" fill="#cbd5e1" font-size="12">• round_id (PK)</text>
+      <text x="774" y="164" fill="#cbd5e1" font-size="12">• start_time / end_time</text>
+      <text x="774" y="186" fill="#cbd5e1" font-size="12">• modifier_name</text>
+      <text x="774" y="208" fill="#cbd5e1" font-size="12">• schedule_json（巡邏表）</text>
+
+      <rect x="758" y="264" width="216" height="202" rx="12" fill="#1e293b" stroke="#10b981" stroke-width="1.8" />
+      <text x="866" y="292" text-anchor="middle" fill="#6ee7b7" font-size="15" font-weight="900">scores 資料表</text>
+      <text x="774" y="318" fill="#cbd5e1" font-size="12">• id (PK) / round_id</text>
+      <text x="774" y="340" fill="#cbd5e1" font-size="12">• player_id / nickname</text>
+      <text x="774" y="362" fill="#cbd5e1" font-size="12">• score（本局得分）</text>
+      <text x="774" y="384" fill="#cbd5e1" font-size="12">• max_combo / dodges</text>
+      <text x="774" y="406" fill="#cbd5e1" font-size="12">• caught (0 過關 / 1 抓包)</text>
+      <text x="774" y="428" fill="#cbd5e1" font-size="12">• submitted_at</text>
+      <text x="774" y="452" fill="#fde047" font-size="11">Index: (round_id, score DESC)</text>
+
+      <!-- 箭頭：前端 <-> Worker -->
+      <line x1="262" y1="120" x2="380" y2="120" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrowBlue)" />
+      <line x1="384" y1="146" x2="266" y2="146" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="5 3" marker-end="url(#arrowBlue)" />
+      <text x="323" y="112" text-anchor="middle" fill="#7dd3fc" font-size="11" font-weight="700">1. 校時查詢</text>
+
+      <line x1="262" y1="245" x2="380" y2="245" stroke="#f472b6" stroke-width="2.5" marker-end="url(#arrowPink)" />
+      <text x="323" y="236" text-anchor="middle" fill="#f9a8d4" font-size="11" font-weight="700">2. 送出成績</text>
+
+      <line x1="262" y1="348" x2="380" y2="348" stroke="#10b981" stroke-width="2.5" marker-end="url(#arrowGreen)" />
+      <line x1="384" y1="372" x2="266" y2="372" stroke="#10b981" stroke-width="2.5" stroke-dasharray="5 3" marker-end="url(#arrowGreen)" />
+      <text x="323" y="339" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="700">3. 查排行榜</text>
+
+      <!-- 箭頭：Worker <-> D1 -->
+      <line x1="636" y1="132" x2="754" y2="132" stroke="#f59e0b" stroke-width="2.5" marker-end="url(#arrowAmber)" />
+      <text x="695" y="123" text-anchor="middle" fill="#fde047" font-size="11" font-weight="700">讀寫本局排程</text>
+
+      <line x1="636" y1="245" x2="754" y2="318" stroke="#f472b6" stroke-width="2.5" marker-end="url(#arrowPink)" />
+      <text x="702" y="268" text-anchor="middle" fill="#f9a8d4" font-size="11" font-weight="700">INSERT 成績</text>
+
+      <line x1="758" y1="364" x2="640" y2="364" stroke="#10b981" stroke-width="2.5" marker-end="url(#arrowGreen)" />
+      <text x="699" y="355" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="700">SELECT Top 10</text>
+    </svg>
+
+    <div class="legend">
+      <div class="legend-item">
+        <strong>① 共同時間與階段同步</strong>
+        前端開啟、切回分頁或每 4 秒呼叫 <code>GET /api/state</code>，依 Worker 伺服器時間校正倒數，確保所有裝置共用 15s / 60s / 15s 時間軸。
+      </div>
+      <div class="legend-item">
+        <strong>② 每局一致的老師轉身表</strong>
+        Worker 依 <code>roundId</code> 產生該局主題與老師轉身／假動作／彩蛋時間表並存進 D1 <code>rounds</code> 表，同局玩家完全一致。
+      </div>
+      <div class="legend-item">
+        <strong>③ 成績寫入 D1</strong>
+        60 秒時間到或中途生命用完時，前端送出 <code>POST /api/score</code>，Worker 驗證後寫入 D1 <code>scores</code> 資料表。
+      </div>
+      <div class="legend-item">
+        <strong>④ 全員同步 Top 10 排行榜</strong>
+        進入 15 秒 <code>RESULT</code> 階段後，所有前端呼叫 <code>GET /api/leaderboard?roundId=N</code> 顯示同一局前十名，倒數完一起進新局。
+      </div>
+    </div>
+  </div>
+</body>
+</html>

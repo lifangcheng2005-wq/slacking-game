@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>課堂摸魚生存戰｜CLASSROOM STEALTH 雲端同步版</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="page-wrap">
+    <!-- ==================== 頂部標題列 ==================== -->
+    <header class="top-header">
+      <div class="brand-area">
+        <div class="mascot-badge" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="52" height="52">
+            <rect x="2" y="2" width="44" height="44" rx="13" fill="#fbbf24" />
+            <rect x="2" y="2" width="44" height="22" rx="13" fill="#fde047" opacity="0.55" />
+            <ellipse cx="18" cy="24" rx="5.2" ry="7.2" fill="#ffffff" />
+            <ellipse cx="30" cy="24" rx="5.2" ry="7.2" fill="#ffffff" />
+            <circle cx="19.5" cy="24.5" r="2.8" fill="#0f172a" />
+            <circle cx="31.5" cy="24.5" r="2.8" fill="#0f172a" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-eyebrow">CLASSROOM STEALTH・CLOUD SYNC</div>
+          <h1 class="brand-title">課堂摸魚生存戰</h1>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="header-pill" id="btn-d1-inspector" type="button" title="檢視 Cloudflare D1 資料表紀錄">
+          🗄️ D1 紀錄
+        </button>
+        <a class="header-pill header-link" href="./data-flow.html" target="_blank" rel="noopener" title="開啟雲端架構資料流程圖">
+          📊 流程圖
+        </a>
+        <button class="header-pill" id="btn-sound" type="button" title="開啟或關閉遊戲音效">
+          🔊 音效開
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== 雙欄主版面（左遊戲舞台 / 右設定與排行榜） ==================== -->
+    <main class="main-grid">
+      <!-- ========== 左欄：主遊戲舞台卡片 ========== -->
+      <section class="card game-card">
+        <!-- 卡片頂部狀態條 -->
+        <div class="stage-topbar">
+          <div class="phase-pill phase-waiting" id="hud-phase-pill">
+            <span class="phase-dot" id="hud-phase-dot"></span>
+            <span id="hud-phase-text">準備開始</span>
+          </div>
+          <div class="stage-topbar-right">
+            <span class="mod-mini-pill" id="hud-modifier-pill">載入本局變化…</span>
+            <span class="round-label" id="hud-round">第 --- 局</span>
+          </div>
+        </div>
+
+        <!-- 教室場景主畫面 -->
+        <div class="classroom-stage state-safe" id="classroom-stage">
+          <!-- 左上：老師狀態標籤 -->
+          <div class="teacher-pill state-safe" id="teacher-pill">老師背對中</div>
+
+          <!-- 左上二：FEVER 衝刺提示（最後 15 秒） -->
+          <div class="fever-tag" id="fever-tag" hidden>🔥 下課衝刺 1.5x</div>
+
+          <!-- 右上：伺服器同步倒數方塊 -->
+          <div class="clock-box" id="clock-box">
+            <div class="clock-label" id="clock-label">倒數</div>
+            <div class="clock-time" id="clock-time">00:15</div>
+          </div>
+
+          <!-- 教室手繪風格 SVG 場景 -->
+          <svg
+            id="classroom-svg"
+            viewBox="0 0 960 520"
+            preserveAspectRatio="xMidYMid slice"
+            aria-label="教室上課摸魚場景"
+          >
+            <defs>
+              <linearGradient id="wallBg" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#c8bfb0" />
+                <stop offset="100%" stop-color="#afa594" />
+              </linearGradient>
+              <linearGradient id="boardBg" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#174c3e" />
+                <stop offset="100%" stop-color="#113b30" />
+              </linearGradient>
+              <linearGradient id="deskTop" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#9e764e" />
+                <stop offset="100%" stop-color="#7c5937" />
+              </linearGradient>
+              <linearGradient id="windowSky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#8bb5cf" />
+                <stop offset="100%" stop-color="#d2e4ed" />
+              </linearGradient>
+              <linearGradient id="dangerBeam" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(239,68,68,0.52)" />
+                <stop offset="100%" stop-color="rgba(239,68,68,0.02)" />
+              </linearGradient>
+              <linearGradient id="phoneScreenGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#38bdf8" />
+                <stop offset="55%" stop-color="#818cf8" />
+                <stop offset="100%" stop-color="#f472b6" />
+              </linearGradient>
+            </defs>
+
+            <!-- 教室牆壁 -->
+            <rect x="0" y="0" width="960" height="390" fill="url(#wallBg)" />
+            <!-- 牆面腰板線 -->
+            <rect x="0" y="340" width="960" height="52" fill="#9a8f7d" opacity="0.55" />
+
+            <!-- 左側窗戶與窗外樹影 -->
+            <g transform="translate(26, 62)">
+              <rect x="0" y="0" width="122" height="198" rx="4" fill="url(#windowSky)" stroke="#7a644b" stroke-width="10" />
+              <!-- 窗外樹影 -->
+              <circle cx="92" cy="148" r="34" fill="#6d8f72" opacity="0.65" />
+              <circle cx="52" cy="168" r="28" fill="#5e7f63" opacity="0.55" />
+              <line x1="61" y1="0" x2="61" y2="198" stroke="#7a644b" stroke-width="6" />
+              <line x1="0" y1="100" x2="122" y2="100" stroke="#7a644b" stroke-width="6" />
+            </g>
+
+            <!-- 中央大黑板 -->
+            <g transform="translate(182, 54)">
+              <rect x="0" y="0" width="582" height="252" rx="6" fill="url(#boardBg)" stroke="#7c5636" stroke-width="14" />
+              <!-- 黑板上的粉筆筆記 -->
+              <g stroke="rgba(255,255,255,0.42)" stroke-width="4" stroke-linecap="round" fill="none">
+                <line x1="42" y1="42" x2="126" y2="42" />
+                <line x1="42" y1="62" x2="160" y2="62" />
+                <path d="M44,108 Q74,78 104,108 T164,108" />
+                <line x1="44" y1="154" x2="118" y2="154" />
+                <line x1="44" y1="176" x2="144" y2="176" />
+                <!-- 右側算式與打勾 -->
+                <path d="M482,66 L502,88 L544,44" stroke-width="6" />
+                <line x1="454" y1="138" x2="540" y2="138" />
+                <line x1="468" y1="164" x2="532" y2="164" />
+              </g>
+              <!-- 粉筆槽 -->
+              <rect x="-8" y="246" width="598" height="14" rx="4" fill="#634227" />
+              <rect x="44" y="238" width="38" height="8" rx="2" fill="#e2e8f0" />
+              <rect x="92" y="236" width="44" height="10" rx="2" fill="#cbd5e1" />
+            </g>
+
+            <!-- 右側教室掛鐘 -->
+            <g transform="translate(866, 146)">
+              <circle cx="0" cy="0" r="48" fill="#f1ece1" stroke="#64748b" stroke-width="7" />
+              <circle cx="0" cy="0" r="3.5" fill="#1e293b" />
+              <line x1="0" y1="0" x2="0" y2="-28" stroke="#1e293b" stroke-width="4" stroke-linecap="round" />
+              <line x1="0" y1="0" x2="22" y2="12" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round" />
+              <line x1="0" y1="-39" x2="0" y2="-33" stroke="#94a3b8" stroke-width="3" />
+              <line x1="39" y1="0" x2="33" y2="0" stroke="#94a3b8" stroke-width="3" />
+              <line x1="0" y1="39" x2="0" y2="33" stroke="#94a3b8" stroke-width="3" />
+              <line x1="-39" y1="0" x2="-33" y2="0" stroke="#94a3b8" stroke-width="3" />
+            </g>
+
+            <!-- ===== 老師角色群組 ===== -->
+            <g id="teacher-group" transform="translate(476, 232)">
+              <!-- 轉頭視線掃描光錐（WATCHING 顯示） -->
+              <polygon id="teacher-beam" points="-30,-32 30,-32 310,300 -310,300" fill="url(#dangerBeam)" opacity="0" />
+
+              <g id="teacher-body">
+                <!-- 身體（藍色襯衫＋深色褲裝） -->
+                <path d="M-84,158 C-84,66 -62,36 0,36 C62,36 84,66 84,158 Z" fill="#2d4c8c" stroke="#1e293b" stroke-width="4" />
+                <!-- 正面領口與領帶（WATCHING 顯示） -->
+                <g id="teacher-front-collar" opacity="0">
+                  <polygon points="0,38 -20,76 20,76" fill="#f8fafc" />
+                  <polygon points="0,46 -8,92 0,118 8,92" fill="#ef4444" />
+                </g>
+
+                <!-- 寫黑板的手臂（SAFE 狀態） -->
+                <g id="teacher-arm-chalk">
+                  <path d="M58,64 Q102,42 114,4" fill="none" stroke="#2d4c8c" stroke-width="24" stroke-linecap="round" />
+                  <circle cx="116" cy="-4" r="13" fill="#f2c79d" />
+                  <line x1="120" y1="-12" x2="132" y2="-24" stroke="#f8fafc" stroke-width="5" stroke-linecap="round" />
+                </g>
+
+                <!-- 頭部 -->
+                <ellipse cx="0" cy="-28" rx="52" ry="60" fill="#f2c79d" stroke="#1e293b" stroke-width="4" />
+
+                <!-- 背面頭髮（SAFE 狀態：背對寫黑板） -->
+                <g id="teacher-face-back">
+                  <path d="M-53,-36 C-53,-96 53,-96 53,-36 C53,6 32,24 0,24 C-32,24 -53,6 -53,-36 Z" fill="#1e293b" />
+                  <!-- 輕快寫黑板小符號 -->
+                  <text x="72" y="-58" font-size="24" fill="#d1fae5" font-weight="900">♪</text>
+                </g>
+
+                <!-- 側臉回頭警戒（WARNING 狀態） -->
+                <g id="teacher-face-warn" opacity="0">
+                  <path d="M-52,-36 C-50,-96 28,-96 44,-54 C14,-64 -16,-56 -32,-34 C-42,-16 -40,8 -30,22 C-44,10 -52,-12 -52,-36 Z" fill="#1e293b" />
+                  <circle cx="22" cy="-26" r="6" fill="#0f172a" />
+                  <line x1="10" y1="-42" x2="36" y2="-36" stroke="#0f172a" stroke-width="5" stroke-linecap="round" />
+                  <path d="M14,-4 Q26,0 34,-8" fill="none" stroke="#0f172a" stroke-width="4" stroke-linecap="round" />
+                  <!-- 黃色驚嘆號泡泡 -->
+                  <g transform="translate(80, -76)">
+                    <circle cx="0" cy="0" r="28" fill="#fbbf24" stroke="#0f172a" stroke-width="4" />
+                    <text x="0" y="11" text-anchor="middle" font-size="36" font-weight="900" fill="#0f172a">!</text>
+                  </g>
+                </g>
+
+                <!-- 正面盯全班（WATCHING 狀態） -->
+                <g id="teacher-face-front" opacity="0">
+                  <!-- 上方頭髮 -->
+                  <path d="M-52,-42 C-52,-98 52,-98 52,-42 C36,-66 16,-70 0,-70 C-16,-70 -36,-66 -52,-42 Z" fill="#1e293b" />
+                  <!-- 怒眉 -->
+                  <line x1="-34" y1="-44" x2="-8" y2="-36" stroke="#0f172a" stroke-width="5" stroke-linecap="round" />
+                  <line x1="34" y1="-44" x2="8" y2="-36" stroke="#0f172a" stroke-width="5" stroke-linecap="round" />
+                  <!-- 眼鏡 -->
+                  <rect x="-38" y="-34" width="30" height="20" rx="5" fill="#ffffff" stroke="#0f172a" stroke-width="4" />
+                  <rect x="8" y="-34" width="30" height="20" rx="5" fill="#ffffff" stroke="#0f172a" stroke-width="4" />
+                  <line x1="-8" y1="-24" x2="8" y2="-24" stroke="#0f172a" stroke-width="4" />
+                  <!-- 紅眼珠 -->
+                  <circle cx="-23" cy="-24" r="5" fill="#ef4444" />
+                  <circle cx="23" cy="-24" r="5" fill="#ef4444" />
+                  <!-- 嚴肅嘴 -->
+                  <path d="M-16,4 Q0,-6 16,4" fill="none" stroke="#0f172a" stroke-width="4.5" stroke-linecap="round" />
+                </g>
+
+                <!-- 老師台詞氣泡 -->
+                <g id="teacher-speech" transform="translate(88, -98)" opacity="0">
+                  <rect x="0" y="-26" width="236" height="46" rx="14" fill="#ffffff" stroke="#0f172a" stroke-width="3.5" />
+                  <polygon points="0,4 -18,14 12,16" fill="#ffffff" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round" />
+                  <rect x="2" y="-12" width="16" height="26" fill="#ffffff" />
+                  <text id="teacher-speech-text" x="118" y="3" text-anchor="middle" font-size="14" font-weight="900" fill="#0f172a" font-family="Noto Sans TC, sans-serif">「後面不要偷滑手機！」</text>
+                </g>
+              </g>
+            </g>
+
+            <!-- ===== 前景：學生課桌、課本與偷滑的手機 ===== -->
+            <rect x="0" y="376" width="960" height="144" fill="url(#deskTop)" />
+            <line x1="0" y1="376" x2="960" y2="376" stroke="#634529" stroke-width="7" />
+
+            <!-- 左側鉛筆盒 -->
+            <g transform="translate(110, 386) rotate(-14)">
+              <rect x="0" y="0" width="112" height="44" rx="8" fill="#4672a8" stroke="#1e3a5f" stroke-width="4" />
+              <line x1="8" y1="15" x2="104" y2="15" stroke="#93c5fd" stroke-width="3" opacity="0.6" />
+            </g>
+
+            <!-- 中央攤開的課本（認真上課偽裝） -->
+            <g id="student-book" transform="translate(306, 368)">
+              <!-- 左頁 -->
+              <path d="M174,10 C120,0 58,4 18,14 L0,96 C54,84 118,84 174,98 Z" fill="#f1f5f9" stroke="#334155" stroke-width="4" />
+              <!-- 右頁 -->
+              <path d="M174,10 C228,0 290,4 330,14 L348,96 C294,84 230,84 174,98 Z" fill="#e2e8f0" stroke="#334155" stroke-width="4" />
+              <!-- 課本文字線條 -->
+              <g stroke="#94a3b8" stroke-width="3" stroke-linecap="round">
+                <line x1="36" y1="32" x2="146" y2="28" />
+                <line x1="32" y1="48" x2="148" y2="44" />
+                <line x1="28" y1="64" x2="144" y2="60" />
+                <line x1="200" y1="28" x2="310" y2="32" />
+                <line x1="202" y1="44" x2="314" y2="48" />
+                <line x1="204" y1="60" x2="318" y2="64" />
+              </g>
+            </g>
+
+            <!-- 摸魚時掏出的智慧型手機（無遮擋文字，乾淨圖示） -->
+            <g id="student-phone" transform="translate(412, 318)" opacity="0">
+              <rect x="0" y="0" width="136" height="186" rx="22" fill="#0f172a" stroke="#38bdf8" stroke-width="5" />
+              <rect x="11" y="16" width="114" height="148" rx="12" fill="url(#phoneScreenGrad)" />
+              <rect x="48" y="6" width="40" height="5" rx="2.5" fill="#334155" />
+              <text x="68" y="102" text-anchor="middle" font-size="48">🎮</text>
+            </g>
+          </svg>
+
+          <!-- 同步彩蛋層（同局所有玩家在同一秒看到） -->
+          <div class="bonus-layer" id="bonus-layer"></div>
+
+          <!-- 浮動加分與警告特效層 -->
+          <div class="fx-layer" id="fx-layer"></div>
+
+          <!-- 中央半透明玻璃狀態卡（WAITING / 遲到候場 / 失敗等待 / 結算摘要） -->
+          <div class="center-overlay" id="center-overlay">
+            <div class="overlay-card" id="overlay-card">
+              <div class="overlay-eyebrow" id="overlay-eyebrow">READY</div>
+              <h2 class="overlay-title" id="overlay-title">準備上課！</h2>
+              <p class="overlay-desc" id="overlay-desc">輸入暱稱準備開局，趁老師背對時點擊摸魚。</p>
+              <div class="overlay-extra" id="overlay-extra"></div>
+              <button class="overlay-btn" id="btn-overlay-restart" type="button" hidden>▶ 立即再玩一局</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 格即時數據列 -->
+        <div class="stats-row">
+          <div class="stat-tile">
+            <span class="stat-title">目前分數</span>
+            <span class="stat-num score-num" id="stat-score">0</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-title">剩餘生命</span>
+            <span class="stat-hearts" id="stat-lives">❤️❤️❤️</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-title">成功摸魚 <span class="combo-mini" id="stat-combo">x1.0</span></span>
+            <span class="stat-num" id="stat-slack-count">0</span>
+          </div>
+        </div>
+
+        <!-- 2 顆主操作大按鈕 -->
+        <div class="action-row">
+          <button class="action-btn btn-slack" id="btn-slack" type="button">
+            <span>📱</span>
+            <span id="btn-slack-label">摸魚 +10</span>
+            <kbd>M</kbd>
+          </button>
+          <button class="action-btn btn-study" id="btn-study" type="button">
+            <span>📖</span>
+            <span id="btn-study-label">認真上課（收手機）</span>
+            <kbd>Space</kbd>
+          </button>
+        </div>
+
+        <p class="controls-tip">
+          老師背對時連點「摸魚」得分（連擊越高加分越多）。聽到提示或看到轉身警告時，立刻按 <kbd>空白鍵</kbd> 或點「認真上課」收起手機。也可按 <kbd>M</kbd> 摸魚、<kbd>E</kbd> 搶限時彩蛋。
+        </p>
+      </section>
+
+      <!-- ========== 右欄：遊戲設定 + 即時 Top 10 排行榜 ========== -->
+      <aside class="sidebar">
+        <!-- 卡片 1：遊戲設定與同步狀態 -->
+        <section class="card side-card">
+          <h2 class="side-heading">遊戲設定</h2>
+
+          <label class="field-label" for="nickname-input">玩家暱稱</label>
+          <div class="nick-row">
+            <input
+              id="nickname-input"
+              type="text"
+              maxlength="16"
+              placeholder="摸魚同學"
+              autocomplete="off"
+            />
+            <button class="btn-mini" id="btn-random-name" type="button" title="隨機社畜／學生暱稱">🎲</button>
+          </div>
+
+          <label class="field-label" for="mode-select">遊玩模式</label>
+          <select class="mode-select" id="mode-select">
+            <option value="independent">🎮 獨立遊玩（按開始鍵獨立倒數）</option>
+            <option value="cloud-sync">☁️ 雲端同步（等待 15 / 遊戲 60 / 結算 15 秒）</option>
+          </select>
+
+          <!-- 本局同步變化資訊 -->
+          <div class="mod-box">
+            <div class="mod-box-tag">✨ 本局同步變化（全員一致）</div>
+            <div class="mod-box-name" id="side-modifier-name">載入中…</div>
+            <div class="mod-box-desc" id="side-modifier-desc">每局重新產生老師轉身表與彩蛋</div>
+          </div>
+
+          <!-- 雲端同步參賽狀態按鈕 -->
+          <button class="sync-action-btn" id="btn-ready-state" type="button">
+            ✅ 已同步報名本局（倒數開賽）
+          </button>
+
+          <p class="side-note">
+            所有裝置共用伺服器同一條 90 秒時間軸；生命用完後留在本局等待，直到結算時間一起切換排行榜。
+          </p>
+        </section>
+
+        <!-- 卡片 2：當局 TOP 10 排行榜 -->
+        <section class="card side-card lb-card" id="leaderboard-card">
+          <div class="lb-head">
+            <h2 class="side-heading">🏆 排行榜</h2>
+            <span class="lb-badge" id="lb-source-badge">雲端 TOP 10</span>
+          </div>
+          <div class="lb-subhead">
+            <span id="lb-round-title">第 --- 局成績</span>
+            <button class="lb-refresh-link" id="btn-refresh-lb" type="button">🔄 重新整理</button>
+          </div>
+          <ol class="lb-list" id="leaderboard-list">
+            <li class="lb-empty">等待本局成績寫入 D1…</li>
+          </ol>
+        </section>
+      </aside>
+    </main>
+
+    <!-- 下方遊玩提示卡片 -->
+    <section class="card tips-panel" aria-label="遊玩提示">
+      <div class="tips-header">
+        <span class="tips-title">💡 遊玩提示與高分秘訣</span>
+        <span class="tips-sub">遊戲開始後暱稱將自動鎖定，請於開局前設定完成</span>
+      </div>
+      <div class="tips-grid">
+        <div class="tip-item">
+          <div class="tip-badge">1. 摸魚刷分</div>
+          <p>趁「老師背對中」連續點 <strong>摸魚 +10</strong> 或按 <kbd>M</kbd>，連擊越高倍率越高（最高 <strong>x3.0</strong>），最後 15 秒更有 <strong>1.5x</strong> 下課衝刺！</p>
+        </div>
+        <div class="tip-item">
+          <div class="tip-badge warn">2. 警覺收手機</div>
+          <p>看到黃燈警告或聽到提示音，立刻點 <strong>認真上課</strong> 或按 <kbd>Space</kbd> 收手機；壓線閃過可額外拿 <strong>⚡ 完美閃避加分</strong>！</p>
+        </div>
+        <div class="tip-item">
+          <div class="tip-badge pink">3. 搶限時彩蛋</div>
+          <p>教室中會不定時跳出全場同步的限時彩蛋（珍奶、免運券等），直接點擊或按 <kbd>E</kbd> 立刻搶下大把分數！</p>
+        </div>
+        <div class="tip-item">
+          <div class="tip-badge danger">4. 3 顆心與結算</div>
+          <p>老師轉頭時沒收手機或誤按摸魚會扣 1 顆 ❤️；3 顆心用完即停止計分並送出成績，等待結算查看 Top 10 排行榜。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 底部校時資訊 -->
+    <footer class="bottom-meta">
+      <span>Cloudflare Worker + D1 全域同步架構｜支援多分頁／多裝置錯開進站驗收</span>
+      <span id="footer-sync-meta">校時偏移：-- ms｜玩家 ID：---</span>
+    </footer>
+  </div>
+
+  <!-- ==================== Modal：D1 資料庫即時檢視器 ==================== -->
+  <div class="modal-backdrop" id="d1-modal" hidden>
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h3>🗄️ Cloudflare D1 資料庫即時檢視器</h3>
+        <button class="modal-close" id="btn-close-d1" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-tip" id="d1-source-tip">
+          直接讀取 Worker API <code>GET /api/records</code> 回傳的 D1 <code>scores</code> 與 <code>rounds</code> 資料表。
+        </p>
+        <div class="modal-toolbar">
+          <button class="btn-primary-sm" id="btn-reload-d1" type="button">🔄 立即重新查詢 D1</button>
+          <code class="cli-hint">npm.cmd run db:inspect:remote</code>
+        </div>
+        <h4 class="table-subhead">📋 scores 成績表（最新 25 筆）</h4>
+        <div class="d1-table-scroll">
+          <table class="d1-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>round_id</th>
+                <th>nickname</th>
+                <th>score</th>
+                <th>max_combo</th>
+                <th>dodges</th>
+                <th>caught</th>
+                <th>submitted_at</th>
+              </tr>
+            </thead>
+            <tbody id="d1-scores-body">
+              <tr><td colspan="8" class="lb-empty-cell">尚無資料</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h4 class="table-subhead">🗓️ rounds 局數安排表（最新 10 局）</h4>
+        <div class="d1-table-scroll">
+          <table class="d1-table">
+            <thead>
+              <tr>
+                <th>round_id</th>
+                <th>modifier_name</th>
+                <th>start_time</th>
+                <th>end_time</th>
+              </tr>
+            </thead>
+            <tbody id="d1-rounds-body">
+              <tr><td colspan="4" class="lb-empty-cell">尚無資料</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./game.js"></script>
+</body>
+</html>
